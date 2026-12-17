@@ -1833,10 +1833,14 @@
   <button class="music-btn" onclick="toggleMusic()" id="musicBtn">🌸 Spring Day: ON</button>
 
   <script>
-    // Reiniciar progreso desde código al cargar
-    localStorage.removeItem('bts_unlocked');
-    localStorage.removeItem('bts_loved_simple');
-    localStorage.removeItem('bts_found_secrets');
+    // Si cambias este string en una futura versión, reinicia una vez en cada dispositivo y luego guarda normal
+    const RELEASE_VERSION_KEY = 'bts_gift_release_v1';
+    if (!localStorage.getItem(RELEASE_VERSION_KEY)) {
+      localStorage.removeItem('bts_unlocked');
+      localStorage.removeItem('bts_loved_simple');
+      localStorage.removeItem('bts_found_secrets');
+      localStorage.setItem(RELEASE_VERSION_KEY, 'active');
+    }
 
     // ==========================================
     // 1. CONFIGURACIÓN DEL TEMPORIZADOR Y FECHA
@@ -2209,7 +2213,7 @@
     // ==========================================
     // EASTER EGGS (4 SECRETOS + CONTADOR X/4)
     // ==========================================
-    let foundSecrets = [];
+    let foundSecrets = JSON.parse(localStorage.getItem('bts_found_secrets') || '[]');
     let stellarTapCount = 0;
     let stellarTapTimer = null;
     let nov11TapCount = 0;
@@ -2623,8 +2627,8 @@
       setTimeout(() => spark.remove(), 950);
     }
 
-    let unlockedIds = [];
-    let lovedSimpleItems = [];
+    let unlockedIds = JSON.parse(localStorage.getItem('bts_unlocked') || '[]');
+    let lovedSimpleItems = JSON.parse(localStorage.getItem('bts_loved_simple') || '[]');
     let currentCharacter = null;
     let typeWriterTimer = null;
     let currentPhotoIndex = 0;
