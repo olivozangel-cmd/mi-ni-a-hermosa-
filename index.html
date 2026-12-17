@@ -1833,10 +1833,15 @@
   <button class="music-btn" onclick="toggleMusic()" id="musicBtn">🌸 Spring Day: ON</button>
 
   <script>
+    // Reiniciar progreso desde código al cargar
+    localStorage.removeItem('bts_unlocked');
+    localStorage.removeItem('bts_loved_simple');
+    localStorage.removeItem('bts_found_secrets');
+
     // ==========================================
     // 1. CONFIGURACIÓN DEL TEMPORIZADOR Y FECHA
     // ==========================================
-    const SEGUNDOS_ESPERA = 120;
+    const SEGUNDOS_ESPERA = 15;
     let countdownTimer = null;
 
     // Fecha desde que empezaron a hablar: 11 de noviembre de 2026
@@ -2002,7 +2007,7 @@
         type: 'letter',
         stamp: 'Nota #02 • Lo Que Siento',
         title: 'Lo Poco Que Llevamos, Todo Lo Que He Sentido 🌸',
-        letterText: `Puede que el tiempo que llevamos sea corto en el calendario, pero lo que he sentido contigo no se mide en días.\n\nEn tan poco tiempo logré encariñarme muchísimo contigo, esperar tus mensajes, guardar detalles y darme cuenta de que tu compañía vale oro.\n\nApenas estamos escribiendo esta historia y ya me hace ilusión todo lo que viene\n\nporque apesar de las cosas o lo que pase estoy totalmente convencido de que eres la mejor opcion de todas las posibles.`
+        letterText: `Puede que el tiempo que llevamos sea corto en el calendario, pero lo que he sentido contigo no se mide en días.\n\nEn tan poco tiempo logré encariñarme muchísimo contigo, esperar tus mensajes, guardar detalles y darme cuenta de que tu compañía vale oro.\n\nApenas estamos escribiendo esta historia y ya me hace ilusión todo lo que viene.`
       },
       {
         id: 'cooky',
@@ -2067,7 +2072,7 @@
         type: 'specialDate',
         dateText: '5/12/2026',
         dateTitle: 'El día que nació esta idea',
-        description: 'El 5/12/2026 se me ocurrió armar todo esto pensando en ti, en los 7 peluchitos y en cómo hacerte vivir algo diferente y especial, una vez me preguntaste como se me ocurrian este tipo de ideas, ahora te respondo con todo esto espero y te este gustando el regalo.'
+        description: 'El 5/12/2026 se me ocurrió armar todo esto pensando en ti, en los 7 peluchitos y en cómo hacerte vivir algo diferente y especial.'
       },
       {
         id: 'shooky',
@@ -2204,7 +2209,7 @@
     // ==========================================
     // EASTER EGGS (4 SECRETOS + CONTADOR X/4)
     // ==========================================
-    let foundSecrets = JSON.parse(localStorage.getItem('bts_found_secrets')) || [];
+    let foundSecrets = [];
     let stellarTapCount = 0;
     let stellarTapTimer = null;
     let nov11TapCount = 0;
@@ -2618,8 +2623,8 @@
       setTimeout(() => spark.remove(), 950);
     }
 
-    let unlockedIds = JSON.parse(localStorage.getItem('bts_unlocked')) || [];
-    let lovedSimpleItems = JSON.parse(localStorage.getItem('bts_loved_simple')) || [];
+    let unlockedIds = [];
+    let lovedSimpleItems = [];
     let currentCharacter = null;
     let typeWriterTimer = null;
     let currentPhotoIndex = 0;
