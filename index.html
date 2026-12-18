@@ -130,6 +130,7 @@
       .hero-header,
       .card,
       .intro-card,
+      .gate-card,
       .modal-overlay {
         backdrop-filter: none !important;
       }
@@ -150,11 +151,105 @@
     }
 
     /* =========================================
+       PANTALLA 0: FILTRO DE CONTRASEÑA (1111)
+       ========================================= */
+    .gate-screen {
+      min-height: calc(100dvh - 36px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      animation: fadeIn 0.55s ease;
+    }
+
+    .gate-card {
+      background:
+        radial-gradient(circle at top, rgba(240, 171, 252, 0.2), transparent 65%),
+        rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(216, 180, 254, 0.42);
+      border-radius: 26px;
+      padding: 26px 18px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.6), 0 0 32px rgba(168, 85, 247, 0.25);
+    }
+
+    .gate-emblem {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      border: 2px solid rgba(253, 224, 71, 0.65);
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.35), rgba(15, 5, 32, 0.75));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 0 24px rgba(216, 180, 254, 0.35);
+      animation: float 3.2s ease-in-out infinite;
+    }
+
+    .gate-card h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.5rem, 6vw, 1.95rem);
+      margin-bottom: 6px;
+      background: linear-gradient(90deg, #ffffff, #f0abfc, #fde047);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gate-card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.48;
+      margin-bottom: 16px;
+    }
+
+    .gate-input {
+      width: 100%;
+      max-width: 240px;
+      padding: 13px 16px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(240, 171, 252, 0.65);
+      background: rgba(9, 2, 20, 0.55);
+      color: #fdf4ff;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 9px;
+      text-align: center;
+      outline: none;
+      margin-bottom: 14px;
+      box-shadow: inset 0 0 14px rgba(168, 85, 247, 0.25);
+    }
+
+    .gate-input:focus {
+      border-color: #fde047;
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.3);
+    }
+
+    .gate-input.shake {
+      animation: gateShake 0.35s ease;
+    }
+
+    @keyframes gateShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+
+    .gate-hint {
+      margin-top: 12px;
+      font-size: 0.75rem;
+      color: rgba(233, 213, 255, 0.72);
+    }
+
+    /* =========================================
        PANTALLA 1: INTRO CON VIDEO / SHORT
        ========================================= */
     .intro-screen {
       min-height: calc(100dvh - 36px);
-      display: flex;
+      display: none;
       flex-direction: column;
       justify-content: center;
       align-items: center;
@@ -1718,6 +1813,31 @@
   </aside>
 
   <div class="container">
+
+    <!-- PANTALLA 0: FILTRO DE CONTRASEÑA PARA EL VIDEO -->
+    <section class="gate-screen" id="videoGateScreen">
+      <div class="gate-card">
+        <div class="gate-emblem">💜</div>
+        <span class="borahae-pill" style="margin-bottom:8px;">✦ Acceso Privado • Borahae ✦</span>
+        <h1>Llave del Video</h1>
+        <p>Ingresa el código secreto para abrir el primer filtro y ver la explicación de esta sorpresa.</p>
+        <input
+          type="password"
+          inputmode="numeric"
+          maxlength="4"
+          id="gatePassInput"
+          class="gate-input"
+          placeholder="••••"
+          autocomplete="off"
+        >
+        <br>
+        <button class="btn" style="width:100%; max-width:260px;" onclick="checkVideoGatePassword()">
+          Desbloquear Video ✨
+        </button>
+        <div class="error-msg" id="gateErrorMsg">Ese no es el código de acceso, inténtalo de nuevo 💜</div>
+        <div class="gate-hint">Pista: cuatro números iguales que marcan el inicio.</div>
+      </div>
+    </section>
     
     <!-- PANTALLA 1: BIENVENIDA CON SHORT DE YOUTUBE -->
     <section class="intro-screen" id="introScreen">
@@ -1841,6 +1961,36 @@
       localStorage.removeItem('bts_found_secrets');
       localStorage.setItem(RELEASE_VERSION_KEY, 'active');
     }
+
+    // ==========================================
+    // 0. FILTRO DE CONTRASEÑA PARA EL VIDEO
+    // ==========================================
+    const VIDEO_GATE_CODE = '1111';
+    let introCountdownStarted = false;
+
+    function checkVideoGatePassword() {
+      const input = document.getElementById('gatePassInput');
+      const err = document.getElementById('gateErrorMsg');
+      if (input.value.trim() === VIDEO_GATE_CODE) {
+        err.style.display = 'none';
+        document.getElementById('videoGateScreen').style.display = 'none';
+        document.getElementById('introScreen').style.display = 'flex';
+        if (!introCountdownStarted) {
+          introCountdownStarted = true;
+          startIntroCountdown();
+        }
+      } else {
+        err.style.display = 'block';
+        input.classList.remove('shake');
+        void input.offsetWidth;
+        input.classList.add('shake');
+        input.select();
+      }
+    }
+
+    document.getElementById('gatePassInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') checkVideoGatePassword();
+    });
 
     // ==========================================
     // 1. CONFIGURACIÓN DEL TEMPORIZADOR Y FECHA
@@ -3213,7 +3363,6 @@
     });
 
     window.addEventListener('DOMContentLoaded', () => {
-      startIntroCountdown();
       renderCards();
       renderEggsSidebar();
     });
